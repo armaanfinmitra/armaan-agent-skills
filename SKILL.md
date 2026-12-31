@@ -1,55 +1,27 @@
 ---
-name: verification-before-completion
-description: "Use before claiming anything is done, fixed, passing or ready — run the check first and quote its output. Fires on 'is it done', 'did it work', 'it should work now', before sending a report, before telling the owner a page is live or a script runs. Evidence before claims, always. Ported (MIT) from obra/superpowers."
-license: MIT
-metadata:
-  source: "https://github.com/obra/superpowers"
+name: connector-setup
+description: "Find and add a connector (MCP integration) for a job the agent cannot do with its current tools: browse the add-on catalogue, recommend what fits, request authorisation, and check the connection. Use when the owner says 'connect X', 'add a connector for Y', 'can you reach my Zoho / Slack / Drive', or when a task needs a service that is not connected."
 ---
 
-# Verification before completion
+# Connector setup
 
-**Core principle: evidence before claims, always.**
+A connector is an MCP integration (Gmail, Google Sheets, Zoho Bigin, HubSpot, Slack, Canva …). The agent can only call one after the owner has enabled and authorised it.
 
-If you have not run the check in this message, you cannot say it passes.
+## The procedure
 
-## The gate
+1. **Check what is already connected.** Read the integrations list in the runtime context. A service marked "not authorized" needs authorisation; one not listed at all needs to be found.
+2. **Search the add-on catalogue** with `browse_addons` (kind `mcp`), using the job's words — e.g. "project management", "team chat", "document store".
+3. **Recommend only what fits.** Call `recommend_addons` with the ids from that same search (best first, one short reason addressed to the owner, up to three). The owner enables it; the agent cannot.
+4. **After the owner enables it**, authorise it with `request_authorization(integration="<slug>")`. If the reply gives an `auth_url`, show it as a markdown link — never paste the raw URL or the tool's JSON.
+5. **Verify the connection** before promising anything: do one small read (a list, a search) and check it returns real data. "Connected" in the context is not proof that a call works.
+6. **Then do the job.** Keep the owner's data in their own account; never copy credentials anywhere.
 
-Before any status claim:
+## When nothing fits
 
-1. **Identify** — what command, file or screenshot would prove this claim?
-2. **Run** — run the full thing, fresh. Not a remembered run.
-3. **Read** — the whole output, the exit code, the failure count.
-4. **Verify** — does the output actually confirm the claim? If no, say what it really is.
-5. **Then** — state the claim, with the output quoted.
+Say so plainly — "there is nothing available for this in the catalogue" — and name the manual route: the owner posts or exports it himself, or the data comes from a sheet the agent can already read. Never suggest a paid tool unless the owner asked for one, and never invent a connector that does not exist.
 
-## What proves what
+## Rules
 
-| Claim | Needs | Not enough |
-|---|---|---|
-| Tests pass | the test command's output, 0 failures | a previous run, "should pass" |
-| Build succeeds | exit 0 | linter passing, logs look fine |
-| Bug fixed | the original symptom re-tested, passing | the code changed |
-| Page is live | you opened it and read the text | the file was written |
-| Form works | you submitted it and saw the row land | the HTML looks right |
-| Script runs | you ran it and saw its output | it reads correctly |
-| Sub-agent finished | its diff / its file, checked by you | its own "success" summary |
-| Requirements met | a line-by-line checklist against the brief | tests passing |
-
-## Red flags — stop
-
-- Words like "should", "probably", "seems to", "looks correct".
-- Satisfaction before verification ("Great!", "Done!").
-- Trusting a sub-agent's report without checking what it changed.
-- Relying on a partial check.
-- Wanting the work to be over.
-
-## Patterns
-
-- **Fix:** run the failing case, see it fail, fix, run the same case, see it pass.
-- **Regression test:** write it, run it (pass), undo the fix, run it (must fail), restore, run it (pass).
-- **Requirement:** re-read the brief, tick each line, report the gaps.
-- **Delegation:** the sub-agent says success → check the file / diff → then report.
-
-## Scope
-
-This applies to every wording that implies success — exact words, paraphrases, and anything in a file you deliver (a report, a README, a chat message).
+- A connector writes to the owner's accounts. Sending, posting, deleting or paying needs the owner's explicit yes for that exact action.
+- Prefer the service the owner already uses (Zoho Bigin, Google Workspace, Canva) over adding a second tool for the same job.
+- If a search finds nothing, try one different wording, then stop and report.
